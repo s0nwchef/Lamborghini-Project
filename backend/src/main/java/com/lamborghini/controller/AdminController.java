@@ -74,12 +74,12 @@ public class AdminController {
     public ResponseEntity<XeResponse> capNhatXeMotPhan(@PathVariable Integer maXe, @Valid @RequestBody CapNhatXeRequest request) {
         return ResponseEntity.ok(modelService.capNhatXeMotPhan(maXe, request));
     }
-    // UC026: xem chi tiết một xe
+    //Son - UC026: xem chi tiết một xe
     @GetMapping("/cars/{maXe}")
     public XeChiTietResponse getChiTietXe(@PathVariable Integer maXe) {
         return adminService.getChiTietXe(maXe);
     }
-    // UC028: xóa xe (chỉ khi chưa có trong lịch hẹn/bản cấu hình nào)
+    //Son - UC028: xóa xe (chỉ khi chưa có trong lịch hẹn/bản cấu hình nào)
     @DeleteMapping("/cars/{maXe}")
     public MessageResponse xoaXe(@PathVariable Integer maXe) {
         adminService.xoaXe(maXe);
@@ -109,14 +109,14 @@ public class AdminController {
         return adminService.getAllAppointmentsForShowroomAdmin(page, size, maTK);
     }
 
-    // UC036: xem chi tiết yêu cầu
+    //Son - UC036: xem chi tiết yêu cầu
     @GetMapping("/appointments/{id}")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_QUAN_LY_SHOWROOM')")
     public AdminAppointmentDetailResponse getChiTietYeuCau(@PathVariable Integer id, @AuthenticationPrincipal Jwt jwt) {
         Integer maTK = Integer.valueOf(jwt.getSubject());
         return adminService.getChiTietYeuCau(id, maTK);
     }
-    // UC037: điều chuyển yêu cầu sang Dealer khác
+    //Son - UC037: điều chuyển yêu cầu sang Dealer khác
     @PutMapping("/appointments/{id}/transfer")
     public AdminAppointmentDetailResponse dieuChuyenYeuCau(@PathVariable Integer id,
                                                            @Valid @RequestBody DieuChuyenRequest request,
@@ -126,13 +126,13 @@ public class AdminController {
         return adminService.dieuChuyen(id, request, maTK);
     }
 
-    // Dealer cùng showroom với yêu cầu, cho danh sách chọn khi phân công / điều chuyển
+    //Son - Dealer cùng showroom với yêu cầu, cho danh sách chọn khi phân công / điều chuyển
     @GetMapping("/appointments/{id}/dealers")
     public List<DealerPhuTrachResponse> getDealerCuaLichHen(@PathVariable Integer id) {
         return adminService.getDealerCuaLichHen(id);
     }
 
-    // Phân công Dealer cho yêu cầu chưa có người phụ trách
+    //Son - Phân công Dealer cho yêu cầu chưa có người phụ trách
     @PutMapping("/appointments/{id}/assign")
     public AdminAppointmentDetailResponse phanCongYeuCau(@PathVariable Integer id,
                                                         @Valid @RequestBody PhanCongRequest request,
@@ -257,21 +257,25 @@ public class AdminController {
     // =============== UC029: Tùy chọn cấu hình (TuyChon) ==================
     // Quyền: /api/admin/options/** ở SecurityConfig (cùng quyền Danh mục xe)
     // =====================================================================
+    //Son - UC029
     @GetMapping("/options")
     public List<TuyChonAdminResponse> getDanhSachTuyChon(@RequestParam(required = false) Integer nhom) {
         return adminService.getDanhSachTuyChon(nhom);
     }
 
+    //Son - UC029
     @PostMapping("/options")
     public TuyChonAdminResponse themTuyChon(@Valid @RequestBody TuyChonRequest request) {
         return adminService.themTuyChon(request);
     }
 
+    //Son - UC029
     @PutMapping("/options/{maTuyChon}")
     public TuyChonAdminResponse suaTuyChon(@PathVariable Integer maTuyChon,@Valid @RequestBody TuyChonRequest request) {
         return adminService.suaTuyChon(maTuyChon, request);
     }
 
+    //Son - UC029
     @DeleteMapping("/options/{maTuyChon}")
     public XoaTuyChonResponse xoaTuyChon(@PathVariable Integer maTuyChon) {
         return adminService.xoaTuyChon(maTuyChon);
