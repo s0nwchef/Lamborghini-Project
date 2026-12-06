@@ -1,38 +1,28 @@
 import { useState, useRef, useEffect } from 'react'
 import { MessageCircle, X, Send, Loader2, Trash2 } from 'lucide-react'
-import { useChatMutation, useClearSessionMutation } from '../hooks'
-import type { ChatMessage } from '../types'
+import { aiAssistantApi } from '../api'
+import { useClearSessionMutation } from '../hooks'
+import type { ChatMessage, ThongTinLienQuan } from '../types'
 import { ChatMessageItem } from './ChatMessageItem'
 import { RelatedInfoCard } from './RelatedInfoCard'
 
-interface ChatWindowProps {
-    showAfter?: number // Số pixel scroll trước khi hiện button (default: 400)
-}
-
-export function ChatWindow({ showAfter = 400 }: ChatWindowProps) {
-    const [isVisible, setIsVisible] = useState(false)
+/**
+ * Cửa sổ chat nổi (floating widget) của AI Assistant, gắn toàn cục trong App.tsx.
+ * Quản lý trạng thái đóng/mở, danh sách tin nhắn, sessionId và luồng SSE (EventSource)
+ * nhận các sự kiện "chunk", "related", "done" từ backend.
+ */
+export function ChatWindow() {
     const [isOpen, setIsOpen] = useState(false)
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [inputValue, setInputValue] = useState('')
     const [sessionId, setSessionId] = useState<string | undefined>()
+    const [isStreaming, setIsStreaming] = useState(false)
+    const [isWaitingFirstChunk, setIsWaitingFirstChunk] = useState(false)
     const messagesEndRef = useRef<HTMLDivElement>(null)
     const inputRef = useRef<HTMLTextAreaElement>(null)
+    const eventSourceRef = useRef<EventSource | null>(null)
 
-    const chatMutation = useChatMutation()
     const clearSessionMutation = useClearSessionMutation()
-
-    useEffect(() => {
-        const toggleVisibility = () => {
-            if (window.scrollY > showAfter) {
-                setIsVisible(true)
-            } else {
-                setIsVisible(false)
-            }
-        }
-
-        window.addEventListener('scroll', toggleVisibility)
-        return () => window.removeEventListener('scroll', toggleVisibility)
-    }, [showAfter])
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -48,53 +38,123 @@ export function ChatWindow({ showAfter = 400 }: ChatWindowProps) {
         }
     }, [isOpen])
 
-    if (!isVisible) {
-        return null
+    useEffect(() => {
+        return () => {
+            eventSourceRef.current?.close()
+            eventSourceRef.current = null
+        }
+    }, [])
+
+    /** Đóng kết nối EventSource hiện tại (nếu đang mở) và reset trạng thái streaming. */
+    const closeStream = () => {
+        if (eventSourceRef.current) {
+            eventSourceRef.current.close()
+            eventSourceRef.current = null
+        }
+        setIsStreaming(false)
+        setIsWaitingFirstChunk(false)
     }
 
-    const handleSend = async () => {
-        if (!inputValue.trim() || chatMutation.isPending) return
+    /** Gửi câu hỏi tới backend qua SSE và cập nhật dần nội dung trả lời theo từng chunk. */
+    const handleSend = () => {
+        const trimmed = inputValue.trim()
+        if (!trimmed || isStreaming) return
+
+        // Khởi tạo sessionId cố định cho suốt cuộc hội thoại để backend duy trì ChatMemory
+        const activeSessionId = sessionId ?? crypto.randomUUID()
+        if (!sessionId) {
+            setSessionId(activeSessionId)
+        }
 
         const userMessage: ChatMessage = {
             id: Date.now().toString(),
             role: 'user',
-            content: inputValue,
+            content: trimmed,
             timestamp: new Date(),
         }
 
+        const assistantId = (Date.now() + 1).toString()
+        let hasCreatedAssistantMessage = false
+
         setMessages((prev) => [...prev, userMessage])
         setInputValue('')
+        setIsStreaming(true)
+        setIsWaitingFirstChunk(true)
 
-        try {
-            const response = await chatMutation.mutateAsync({
-                message: inputValue,
-                sessionId,
-            })
+        eventSourceRef.current?.close()
+        const eventSource = new EventSource(aiAssistantApi.getChatStreamUrl(trimmed, activeSessionId))
+        eventSourceRef.current = eventSource
 
-            setSessionId(response.sessionId)
+        eventSource.addEventListener('chunk', (event) => {
+            try {
+                const payload = JSON.parse((event as MessageEvent).data) as { text?: string }
+                const chunkText = payload.text ?? ''
+                if (!chunkText) return
 
-            const assistantMessage: ChatMessage = {
-                id: (Date.now() + 1).toString(),
-                role: 'assistant',
-                content: response.message,
-                timestamp: new Date(response.timestamp),
-                relatedInfo: response.danhSachThongTin,
+                setIsWaitingFirstChunk(false)
+                if (!hasCreatedAssistantMessage) {
+                    hasCreatedAssistantMessage = true
+                    setMessages((prev) => [
+                        ...prev,
+                        {
+                            id: assistantId,
+                            role: 'assistant',
+                            content: chunkText,
+                            timestamp: new Date(),
+                        },
+                    ])
+                } else {
+                    setMessages((prev) =>
+                        prev.map((msg) =>
+                            msg.id === assistantId
+                                ? { ...msg, content: msg.content + chunkText }
+                                : msg
+                        )
+                    )
+                }
+            } catch (err) {
+                console.error('Parse chunk error:', err)
             }
+        })
 
-            setMessages((prev) => [...prev, assistantMessage])
-        } catch (error) {
-            const errorMessage: ChatMessage = {
-                id: (Date.now() + 1).toString(),
-                role: 'assistant',
-                content: 'Xin lỗi, tôi đang gặp sự cố kỹ thuật. Vui lòng thử lại sau.',
-                timestamp: new Date(),
+        eventSource.addEventListener('related', (event) => {
+            try {
+                const relatedInfo = JSON.parse((event as MessageEvent).data) as ThongTinLienQuan[]
+                if (!Array.isArray(relatedInfo) || relatedInfo.length === 0) return
+
+                setMessages((prev) =>
+                    prev.map((msg) =>
+                        msg.id === assistantId ? { ...msg, relatedInfo } : msg
+                    )
+                )
+            } catch (err) {
+                console.error('Parse related info error:', err)
             }
-            setMessages((prev) => [...prev, errorMessage])
-            console.error('Chat error:', error)
+        })
+
+        eventSource.addEventListener('done', () => {
+            closeStream()
+        })
+
+        eventSource.onerror = (err) => {
+            console.error('Chat stream error:', err)
+            closeStream()
+            if (!hasCreatedAssistantMessage) {
+                setMessages((prev) => [
+                    ...prev,
+                    {
+                        id: assistantId,
+                        role: 'assistant',
+                        content: 'Xin lỗi, tôi đang gặp sự cố kỹ thuật. Vui lòng thử lại sau.',
+                        timestamp: new Date(),
+                    },
+                ])
+            }
         }
     }
 
     const handleClearChat = async () => {
+        closeStream()
         if (sessionId) {
             try {
                 await clearSessionMutation.mutateAsync(sessionId)
@@ -117,7 +177,7 @@ export function ChatWindow({ showAfter = 400 }: ChatWindowProps) {
         return (
             <button
                 onClick={() => setIsOpen(true)}
-                className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed text-lambo-bold-black rounded-full shadow-lg transition-all duration-300 flex items-center justify-center group"
+                className="fixed top-1/3 right-6 z-50 w-14 h-14 bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed text-lambo-bold-black rounded-full shadow-lg transition-all duration-300 flex items-center justify-center group"
                 aria-label="Mở chat AI"
             >
                 <MessageCircle className="w-6 h-6" />
@@ -127,7 +187,7 @@ export function ChatWindow({ showAfter = 400 }: ChatWindowProps) {
     }
 
     return (
-        <div className="fixed bottom-6 right-6 z-50 w-[400px] h-[600px] bg-lambo-dark-light border border-lambo-primary/30 rounded-lg shadow-2xl flex flex-col">
+        <div className="fixed top-1/3 right-6 z-50 w-[calc(100vw-3rem)] sm:w-[400px] h-[600px] max-h-[62vh] bg-lambo-dark-light border border-lambo-primary/30 rounded-lg shadow-2xl flex flex-col">
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-lambo-primary/30 bg-lambo-dark">
                 <div className="flex items-center gap-3">
@@ -204,7 +264,7 @@ export function ChatWindow({ showAfter = 400 }: ChatWindowProps) {
                                 )}
                             </div>
                         ))}
-                        {chatMutation.isPending && (
+                        {isWaitingFirstChunk && (
                             <div className="flex items-start gap-3">
                                 <div className="w-8 h-8 bg-lambo-primary/20 rounded-full flex items-center justify-center flex-shrink-0">
                                     <MessageCircle className="w-4 h-4 text-lambo-primary" />
@@ -231,11 +291,11 @@ export function ChatWindow({ showAfter = 400 }: ChatWindowProps) {
                         rows={1}
                         maxLength={500}
                         className="flex-1 bg-lambo-dark-light border border-lambo-primary/20 focus:border-lambo-primary rounded-lg px-4 py-2 text-white placeholder-gray-500 resize-none focus:outline-none focus:ring-2 focus:ring-lambo-primary/50 transition-all"
-                        disabled={chatMutation.isPending}
+                        disabled={isStreaming}
                     />
                     <button
                         onClick={handleSend}
-                        disabled={!inputValue.trim() || chatMutation.isPending}
+                        disabled={!inputValue.trim() || isStreaming}
                         className="p-2 bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed disabled:bg-lambo-disabled disabled:cursor-not-allowed text-lambo-bold-black rounded-lg transition-all duration-300 flex items-center justify-center"
                         aria-label="Gửi tin nhắn"
                     >
