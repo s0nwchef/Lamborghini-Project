@@ -577,6 +577,17 @@ export default function ConfiguratorPage() {
                     onNextStep={handleNextStep}
                     onSave={() => setIsSaveDrawerOpen(true)}
                     onReset={handleResetConfig}
+                    onTestDrive={() => {
+                        playUiClick()
+                        stopV12Engine()
+                        navigate(`/configurator/${carId}/test-drive`, {
+                            state: {
+                                config,
+                                modelTitle,
+                                maXe: carId,
+                            },
+                        })
+                    }}
                     theme={theme}
                 />
             </div>

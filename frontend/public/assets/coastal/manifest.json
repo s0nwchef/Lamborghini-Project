@@ -1,0 +1,111 @@
+{
+  "textures": {
+    "aerial_grass_rock": [
+      "arm.jpg",
+      "diffuse.jpg",
+      "nor_gl.jpg",
+      "rough.jpg"
+    ],
+    "asphalt_02": [
+      "arm.jpg",
+      "diffuse.jpg",
+      "nor_gl.jpg",
+      "rough.jpg"
+    ],
+    "byzantine_stone_wall": [
+      "arm.jpg",
+      "diffuse.jpg",
+      "nor_gl.jpg",
+      "rough.jpg"
+    ],
+    "clay_roof_tiles_02": [
+      "arm.jpg",
+      "diffuse.jpg",
+      "nor_gl.jpg",
+      "rough.jpg"
+    ],
+    "cliff_side": [
+      "arm.jpg",
+      "diffuse.jpg",
+      "nor_gl.jpg",
+      "rough.jpg"
+    ],
+    "coast_sand_01": [
+      "arm.jpg",
+      "diffuse.jpg",
+      "nor_gl.jpg",
+      "rough.jpg"
+    ]
+  },
+  "hdri": {
+    "daylight": "/assets/coastal/hdri/daylight.hdr",
+    "dusk": "/assets/coastal/hdri/dusk.hdr",
+    "sunset": "/assets/coastal/hdri/sunset.hdr"
+  },
+  "models": {
+    "shrub_01": "/assets/coastal/models/shrub_01/shrub_01_1k.gltf",
+    "coastal_cliff_01": "/assets/coastal/models/coastal_cliff_01/coastal_cliff_01_1k.gltf",
+    "boulder_01": "/assets/coastal/models/boulder_01/boulder_01_1k.gltf",
+    "ship_pinnace": "/assets/coastal/models/ship_pinnace/ship_pinnace_1k.gltf",
+    "street_lamp_01": "/assets/coastal/models/street_lamp_01/street_lamp_01_1k.gltf"
+  },
+  "modelTextures": {
+    "pine_tree_01": [
+      "/assets/coastal/models/pine_tree_01/textures/pine_tree_01_bark_arm_1k.jpg",
+      "/assets/coastal/models/pine_tree_01/textures/pine_tree_01_bark_diff_1k.jpg",
+      "/assets/coastal/models/pine_tree_01/textures/pine_tree_01_bark_nor_gl_1k.jpg",
+      "/assets/coastal/models/pine_tree_01/textures/pine_tree_01_trunk_a_arm_1k.jpg",
+      "/assets/coastal/models/pine_tree_01/textures/pine_tree_01_trunk_a_diff_1k.jpg",
+      "/assets/coastal/models/pine_tree_01/textures/pine_tree_01_trunk_a_nor_gl_1k.jpg",
+      "/assets/coastal/models/pine_tree_01/textures/pine_tree_01_trunk_b_arm_1k.jpg",
+      "/assets/coastal/models/pine_tree_01/textures/pine_tree_01_trunk_b_diff_1k.jpg",
+      "/assets/coastal/models/pine_tree_01/textures/pine_tree_01_trunk_b_nor_gl_1k.jpg",
+      "/assets/coastal/models/pine_tree_01/textures/pine_tree_01_twig_arm_1k.jpg",
+      "/assets/coastal/models/pine_tree_01/textures/pine_tree_01_twig_diff_1k.jpg",
+      "/assets/coastal/models/pine_tree_01/textures/pine_tree_01_twig_nor_gl_1k.jpg"
+    ],
+    "jacaranda_tree": [
+      "/assets/coastal/models/jacaranda_tree/textures/jacaranda_tree_branches_arm_1k.jpg",
+      "/assets/coastal/models/jacaranda_tree/textures/jacaranda_tree_branches_diff_1k.jpg",
+      "/assets/coastal/models/jacaranda_tree/textures/jacaranda_tree_branches_nor_gl_1k.jpg",
+      "/assets/coastal/models/jacaranda_tree/textures/jacaranda_tree_leaves_arm_1k.jpg",
+      "/assets/coastal/models/jacaranda_tree/textures/jacaranda_tree_leaves_diff_1k.jpg",
+      "/assets/coastal/models/jacaranda_tree/textures/jacaranda_tree_leaves_nor_gl_1k.jpg",
+      "/assets/coastal/models/jacaranda_tree/textures/jacaranda_tree_trunk_arm_1k.jpg",
+      "/assets/coastal/models/jacaranda_tree/textures/jacaranda_tree_trunk_diff_1k.jpg",
+      "/assets/coastal/models/jacaranda_tree/textures/jacaranda_tree_trunk_nor_gl_1k.jpg"
+    ],
+    "island_tree_01": [
+      "/assets/coastal/models/island_tree_01/textures/island_tree_01_arm_1k.jpg",
+      "/assets/coastal/models/island_tree_01/textures/island_tree_01_branches_arm_1k.jpg",
+      "/assets/coastal/models/island_tree_01/textures/island_tree_01_branches_diff_1k.jpg",
+      "/assets/coastal/models/island_tree_01/textures/island_tree_01_branches_nor_gl_1k.jpg",
+      "/assets/coastal/models/island_tree_01/textures/island_tree_01_diff_1k.jpg",
+      "/assets/coastal/models/island_tree_01/textures/island_tree_01_leaves_arm_1k.jpg",
+      "/assets/coastal/models/island_tree_01/textures/island_tree_01_leaves_diff_1k.jpg",
+      "/assets/coastal/models/island_tree_01/textures/island_tree_01_leaves_nor_gl_1k.jpg",
+      "/assets/coastal/models/island_tree_01/textures/island_tree_01_nor_gl_1k.jpg"
+    ],
+    "island_tree_02": [
+      "/assets/coastal/models/island_tree_02/textures/island_tree_02_arm_1k.jpg",
+      "/assets/coastal/models/island_tree_02/textures/island_tree_02_branches_arm_1k.jpg",
+      "/assets/coastal/models/island_tree_02/textures/island_tree_02_branches_diff_1k.jpg",
+      "/assets/coastal/models/island_tree_02/textures/island_tree_02_branches_nor_gl_1k.jpg",
+      "/assets/coastal/models/island_tree_02/textures/island_tree_02_diff_1k.jpg",
+      "/assets/coastal/models/island_tree_02/textures/island_tree_02_leaves_arm_1k.jpg",
+      "/assets/coastal/models/island_tree_02/textures/island_tree_02_leaves_diff_1k.jpg",
+      "/assets/coastal/models/island_tree_02/textures/island_tree_02_leaves_nor_gl_1k.jpg",
+      "/assets/coastal/models/island_tree_02/textures/island_tree_02_nor_gl_1k.jpg"
+    ],
+    "coast_rocks_01": [
+      "/assets/coastal/models/coast_rocks_01/textures/coast_rocks_01_arm_1k.jpg",
+      "/assets/coastal/models/coast_rocks_01/textures/coast_rocks_01_diff_1k.jpg",
+      "/assets/coastal/models/coast_rocks_01/textures/coast_rocks_01_nor_gl_1k.jpg"
+    ],
+    "coast_rocks_02": [
+      "/assets/coastal/models/coast_rocks_02/textures/coast_rocks_02_arm_1k.jpg",
+      "/assets/coastal/models/coast_rocks_02/textures/coast_rocks_02_diff_1k.jpg",
+      "/assets/coastal/models/coast_rocks_02/textures/coast_rocks_02_nor_gl_1k.jpg"
+    ]
+  }
+}

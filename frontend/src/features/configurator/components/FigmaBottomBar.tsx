@@ -2,7 +2,7 @@ import React from 'react';
 import type { CarConfiguration } from '../types';
 import { CARBON_LOWER_OPTIONS } from '../data/lamborghiniData';
 import type { ConfigStep } from './FigmaHeader';
-import { Download, ArrowUpRight, RotateCcw } from 'lucide-react';
+import { Download, ArrowUpRight, RotateCcw, Gauge } from 'lucide-react';
 
 interface FigmaBottomBarProps {
   modelTitle?: string;
@@ -11,6 +11,7 @@ interface FigmaBottomBarProps {
   onNextStep: () => void;
   onSave: () => void;
   onReset: () => void;
+  onTestDrive?: () => void;
   theme: 'light' | 'dark';
 }
 
@@ -21,6 +22,7 @@ export const FigmaBottomBar: React.FC<FigmaBottomBarProps> = ({
   onNextStep,
   onSave,
   onReset,
+  onTestDrive,
   theme,
 }) => {
   const isLight = theme === 'light';
@@ -108,8 +110,24 @@ export const FigmaBottomBar: React.FC<FigmaBottomBarProps> = ({
           </div>
         </div>
 
-        {/* Actions: LƯU + nút vàng chính */}
+        {/* Actions: LÁI THỬ + LƯU + nút vàng chính */}
         <div className="flex items-center gap-3 shrink-0">
+          {onTestDrive && (
+            <button
+              type="button"
+              onClick={onTestDrive}
+              title="Lái thử chiếc xe đang cấu hình trên cao tốc biển kiểu Forza Horizon"
+              className={`h-11 lg:h-12 px-4 lg:px-5 flex items-center justify-center gap-2 text-sm font-semibold uppercase tracking-[0.56px] border transition-colors cursor-pointer font-barlow ${
+                isLight
+                  ? 'bg-[#171817] border-[#171817] text-[#f7de9f] hover:bg-black'
+                  : 'bg-[#191b19] border-[#d8a016] text-[#f7de9f] hover:bg-[#d8a016]/15 hover:border-[#f9ce5c]'
+              }`}
+            >
+              <Gauge className="w-4 h-4 text-[#d8a016]" />
+              <span>LÁI THỬ</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onSave}

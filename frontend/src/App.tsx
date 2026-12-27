@@ -42,6 +42,7 @@ import AdminStatisticsPage from './pages/profile/admin/AdminStatisticsPage'
 // The configurator pulls in three.js and the 3D studio; load it only when a configurator route opens.
 const ConfiguratorIntroPage = lazy(() => import('./pages/ConfiguratorIntroPage'))
 const ConfiguratorPage = lazy(() => import('./pages/ConfiguratorPage'))
+const TestDrivePage = lazy(() => import('./pages/TestDrivePage'))
 
 function ConfiguratorFallback() {
     return (
@@ -75,6 +76,7 @@ function AppContent() {
         return (
             <Suspense fallback={<ConfiguratorFallback />}>
                 <Routes>
+                    <Route path="/configurator/:maXe/test-drive" element={<TestDrivePage />} />
                     <Route path="/configurator/:maXe/edit" element={<ConfiguratorPage />} />
                     <Route path="/configurator/:maXe" element={<ConfiguratorIntroPage />} />
                     {/* No car chosen yet: send the user to pick one instead of loading a default 3D model. */}
